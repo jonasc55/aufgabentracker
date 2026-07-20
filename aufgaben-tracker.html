@@ -1,0 +1,1422 @@
+
+<!-- saved from url=(0070)file:///C:/Users/jonas/OneDrive/Aufgaben-Tracker/aufgaben-tracker.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" href="./aufgaben-tracker_files/css2">
+<style>
+  :root{
+    --cover:#16302A;
+    --cover-2:#0F241F;
+    --page:#F6F2E7;
+    --page-2:#EFE9D9;
+    --ink:#26261F;
+    --ink-soft:#5B5748;
+    --accent:#B8862B;
+    --accent-soft:#E4C77E;
+    --line:#D8D0BC;
+    --danger:#7A2E2E;
+    --danger-soft:#E7B8B8;
+    --neutral:#9C947C;
+    --neutral-soft:#E3DDCB;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  #app{
+    background:var(--cover);
+    background-image: radial-gradient(circle at 15% 10%, rgba(255,255,255,0.04), transparent 40%);
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    padding:28px 16px 40px;
+    min-height:100%;
+    display:flex;
+    justify-content:center;
+  }
+  .book{
+    width:100%;
+    max-width:980px;
+    background:var(--page);
+    border-radius:14px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.15);
+    overflow:hidden;
+    position:relative;
+  }
+  .book::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:34px;
+    background:linear-gradient(90deg, rgba(0,0,0,0.16), rgba(0,0,0,0) 100%);
+    pointer-events:none;
+  }
+  header.top{
+    padding:26px 32px 18px 46px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .title-block h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:28px;
+    margin:0 0 2px;
+    letter-spacing:0.2px;
+  }
+  .title-block p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+  .month-nav{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .month-nav button{
+    width:30px; height:30px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--page-2);
+    color:var(--ink);
+    font-size:15px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, transform .1s;
+  }
+  .month-nav button:hover{ background:var(--accent-soft); }
+  .month-nav button:active{ transform:scale(0.92); }
+  .month-label{
+    font-size:15px;
+    font-weight:500;
+    min-width:150px;
+    text-align:center;
+  }
+  main{ padding:22px 32px 30px 46px; }
+  .stats-row{
+    display:flex;
+    gap:20px;
+    align-items:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .ring-wrap{ display:flex; align-items:center; gap:14px; }
+  .ring-num{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:600;
+    fill:var(--ink);
+  }
+  .stat-pill{
+    background:var(--page-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:12.5px;
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink-soft);
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .stat-pill b{ color:var(--ink); font-weight:600; }
+  .legend{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .legend i{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:4px;
+    font-style:normal; font-size:11px; font-weight:700;
+    font-family:'Fraunces', serif;
+  }
+  .legend i.done{ color:var(--accent); background:rgba(184,134,43,0.12); }
+  .legend i.missed{ color:var(--danger); background:rgba(122,46,46,0.10); }
+  .legend i.nn{ color:var(--neutral); background:var(--neutral-soft); }
+  .grid-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#fffdf7;
+  }
+  table{
+    border-collapse:collapse;
+    width:100%;
+    font-size:13px;
+  }
+  thead th{
+    position:sticky;
+    top:0;
+    background:var(--page-2);
+    z-index:2;
+    font-weight:500;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  th, td{
+    border-bottom:1px solid var(--line);
+    border-right:1px solid var(--line);
+    text-align:center;
+    padding:0;
+  }
+  th.task-col, td.task-col{
+    position:sticky;
+    left:0;
+    z-index:1;
+    background:var(--page-2);
+    text-align:left;
+    padding:9px 14px;
+    min-width:190px;
+    max-width:230px;
+  }
+  thead th.task-col{ z-index:3; }
+  td.task-col{ background:#fffdf7; }
+  th.daycol{
+    min-width:34px;
+    padding:8px 2px 4px;
+    font-size:11px;
+    line-height:1.3;
+  }
+  th.daycol .wd{ display:block; color:#B7AE93; font-size:9.5px; }
+  th.daycol.today-col{ color:var(--accent); }
+  td.cell{
+    width:34px; height:40px;
+    cursor:pointer;
+    position:relative;
+  }
+  td.cell.future{ cursor:default; background:repeating-linear-gradient(135deg, transparent, transparent 4px, rgba(0,0,0,0.02) 4px, rgba(0,0,0,0.02) 8px); }
+  td.cell:hover:not(.future){ background:rgba(184,134,43,0.10); }
+  td.cell.today{ box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .mark{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:16px;
+    display:inline-block;
+    opacity:0;
+  }
+  .mark.show{ animation:markin .2s ease-out forwards; }
+  .mark.done{ color:var(--accent); transform:rotate(-8deg); }
+  .mark.missed{ color:var(--danger); }
+  .mark.not_needed{ color:var(--neutral); font-size:18px; }
+  @keyframes markin{
+    0%{ opacity:0; transform:scale(1.7) rotate(var(--rot,0deg)); }
+    60%{ opacity:1; transform:scale(0.85) rotate(var(--rot,0deg)); }
+    100%{ opacity:1; transform:scale(1) rotate(var(--rot,0deg)); }
+  }
+  .task-name-row{ display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:500; }
+  .task-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    display:flex;
+    gap:8px;
+  }
+  .del-btn{
+    border:none; background:none; color:#BDB49A; cursor:pointer; font-size:14px;
+    opacity:0; transition:opacity .15s, color .15s;
+    padding:2px 4px;
+    flex-shrink:0;
+  }
+  td.task-col:hover .del-btn{ opacity:1; }
+  .del-btn:hover{ color:var(--danger); }
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+  }
+  .add-row input{
+    flex:1;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    background:#fffdf7;
+    color:var(--ink);
+  }
+  .add-row input:focus{ outline:2px solid var(--accent-soft); outline-offset:1px; }
+  .add-row button{
+    background:var(--cover);
+    color:var(--page);
+    border:none;
+    border-radius:8px;
+    padding:0 18px;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .add-row button:hover{ background:var(--cover-2); }
+  .empty-state{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .foot-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:18px;
+    font-size:11.5px;
+    color:#9C947C;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .foot-row button{
+    background:none;
+    border:none;
+    color:#9C947C;
+    text-decoration:underline;
+    cursor:pointer;
+    font-size:11.5px;
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .foot-row button:hover{ color:var(--danger); }
+  .loading, .err{
+    padding:60px 20px;
+    text-align:center;
+    color:var(--page);
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .err{ color:#E7B8B8; }
+  .toast{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--danger);
+    color:#fff;
+    padding:10px 18px;
+    border-radius:8px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s;
+    z-index:50;
+  }
+  .toast.show{ opacity:1; }
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(15,20,18,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:60;
+    padding:20px;
+    opacity:0;
+    transition:opacity .15s;
+  }
+  .modal-overlay.show{ opacity:1; }
+  .modal-panel{
+    background:var(--page);
+    border-radius:12px;
+    max-width:360px;
+    width:100%;
+    padding:22px 22px 18px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+    transform:translateY(6px);
+    transition:transform .15s;
+  }
+  .modal-overlay.show .modal-panel{ transform:translateY(0); }
+  .modal-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:17px;
+    margin:0 0 8px;
+  }
+  .modal-msg{
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    margin:0 0 18px;
+  }
+  .modal-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .modal-actions button{
+    border:1px solid var(--line);
+    background:var(--page-2);
+    color:var(--ink);
+    padding:10px 14px;
+    border-radius:8px;
+    font-size:13px;
+    font-family:'IBM Plex Sans', sans-serif;
+    cursor:pointer;
+    text-align:left;
+  }
+  .modal-actions button:hover{ background:var(--accent-soft); }
+  .modal-actions button.primary{
+    background:var(--cover);
+    color:var(--page);
+    border-color:var(--cover);
+    font-weight:500;
+  }
+  .modal-actions button.primary:hover{ background:var(--cover-2); }
+  .modal-actions button.cancel{
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    text-align:center;
+    padding:6px;
+  }
+  @media (max-width:640px){
+    header.top{ padding:20px 18px 16px 30px; }
+    main{ padding:18px 18px 24px 30px; }
+    .title-block h1{ font-size:22px; }
+  }
+</style>
+
+</head><body><div id="app">
+      <div class="book">
+        <header class="top">
+          <div class="title-block">
+            <h1>Aufgabenbuch</h1>
+            <p>Tägliche Gewohnheiten im Blick behalten</p>
+          </div>
+          <div class="month-nav">
+            <button id="prevM" aria-label="Vorheriger Monat">‹</button>
+            <span class="month-label" id="monthLabel">Juli 2026</span>
+            <button id="nextM" aria-label="Nächster Monat">›</button>
+          </div>
+        </header>
+        <main>
+          <div class="stats-row" id="statsRow">
+      <div class="ring-wrap">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="6"></circle>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36281798666926" stroke-dashoffset="117.62122895040186" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .3s;"></circle>
+          <text x="32" y="37" text-anchor="middle" class="ring-num">28%</text>
+        </svg>
+        <div style="font-size:12.5px; color:var(--ink-soft); line-height:1.4;">
+          Gesamtfortschritt<br><span style="font-family:&#39;IBM Plex Mono&#39;,monospace;">37/132 erledigt</span>
+        </div>
+      </div>
+      <div class="stat-pill">🔥 Gesamt-Serie: <b>0 Tage</b></div>
+      <div class="stat-pill">⭐ Beste Serie im Monat: <b>0 Tage</b></div>
+    </div>
+          <div class="legend">
+            <span><i class="done">✓</i> erledigt</span>
+            <span><i class="missed">✕</i> verpasst</span>
+            <span><i class="nn">–</i> nicht nötig</span>
+            <span style="color:#B7AE93;">Klicken zum Wechseln, erneut klicken für offen</span>
+          </div>
+          <div class="grid-wrap" id="gridWrap"><table><thead><tr><th class="task-col">Aufgabe</th><th class="daycol">1<span class="wd">Mi</span></th><th class="daycol">2<span class="wd">Do</span></th><th class="daycol">3<span class="wd">Fr</span></th><th class="daycol">4<span class="wd">Sa</span></th><th class="daycol">5<span class="wd">So</span></th><th class="daycol">6<span class="wd">Mo</span></th><th class="daycol">7<span class="wd">Di</span></th><th class="daycol">8<span class="wd">Mi</span></th><th class="daycol">9<span class="wd">Do</span></th><th class="daycol">10<span class="wd">Fr</span></th><th class="daycol">11<span class="wd">Sa</span></th><th class="daycol">12<span class="wd">So</span></th><th class="daycol">13<span class="wd">Mo</span></th><th class="daycol">14<span class="wd">Di</span></th><th class="daycol">15<span class="wd">Mi</span></th><th class="daycol">16<span class="wd">Do</span></th><th class="daycol">17<span class="wd">Fr</span></th><th class="daycol">18<span class="wd">Sa</span></th><th class="daycol">19<span class="wd">So</span></th><th class="daycol today-col">20<span class="wd">Mo</span></th><th class="daycol">21<span class="wd">Di</span></th><th class="daycol">22<span class="wd">Mi</span></th><th class="daycol">23<span class="wd">Do</span></th><th class="daycol">24<span class="wd">Fr</span></th><th class="daycol">25<span class="wd">Sa</span></th><th class="daycol">26<span class="wd">So</span></th><th class="daycol">27<span class="wd">Mo</span></th><th class="daycol">28<span class="wd">Di</span></th><th class="daycol">29<span class="wd">Mi</span></th><th class="daycol">30<span class="wd">Do</span></th><th class="daycol">31<span class="wd">Fr</span></th></tr></thead><tbody><tr><td class="task-col">
+        <div class="task-name-row"><span>Dehnübung</span><button class="del-btn" data-del="t_mrtqfepwkoctm" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 2 Tage</span><span>· 14% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-13">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-14">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-15">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-16">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-17">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-18">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqfepwkoctm" data-date="2026-07-19">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell today" data-task="t_mrtqfepwkoctm" data-date="2026-07-20">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqfepwkoctm" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Minoxidil (morgens)</span><button class="del-btn" data-del="t_mrtqflsafrwi7" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 8 Tage</span><span>· 40% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-13">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-14">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-15">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-16">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-17">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-18">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqflsafrwi7" data-date="2026-07-19">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell today" data-task="t_mrtqflsafrwi7" data-date="2026-07-20">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqflsafrwi7" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Schach</span><button class="del-btn" data-del="t_mrtqg07gnidor" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 8 Tage</span><span>· 40% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-13">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-14">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-15">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-16">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-17">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-18">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg07gnidor" data-date="2026-07-19">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell today" data-task="t_mrtqg07gnidor" data-date="2026-07-20">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqg07gnidor" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Sprache lernen</span><button class="del-btn" data-del="t_mrtqg4arptha8" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 8 Tage</span><span>· 40% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-13">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-14">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-15">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-16">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-17">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-18">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg4arptha8" data-date="2026-07-19">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell today" data-task="t_mrtqg4arptha8" data-date="2026-07-20">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqg4arptha8" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Kraftsport</span><button class="del-btn" data-del="t_mrtqg9gn6v50f" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 1 Tag</span><span>· 22% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-13">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-14">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-15">
+          <span class="mark show not_needed" style="--rot:0deg">–</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-16">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-17">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-18">
+          <span class="mark show missed" style="--rot:0deg">✕</span>
+        </td><td class="cell" data-task="t_mrtqg9gn6v50f" data-date="2026-07-19">
+          <span class="mark show missed" style="--rot:0deg">✕</span>
+        </td><td class="cell today" data-task="t_mrtqg9gn6v50f" data-date="2026-07-20">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqg9gn6v50f" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Studieren</span><button class="del-btn" data-del="t_mrtqjpd8fsfxo" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 0 Tage</span><span>· 0% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-13">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-14">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-15">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-16">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-17">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-18">
+          
+        </td><td class="cell" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-19">
+          
+        </td><td class="cell today" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-20">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqjpd8fsfxo" data-date="2026-07-31">
+          
+        </td></tr><tr><td class="task-col">
+        <div class="task-name-row"><span>Minoxidil (abends)</span><button class="del-btn" data-del="t_mrtqvomcdx0t6" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 7 Tage</span><span>· 35% Monat</span></div>
+      </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-01">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-02">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-03">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-04">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-05">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-06">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-07">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-08">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-09">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-10">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-11">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-12">
+          
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-13">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-14">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-15">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-16">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-17">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-18">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell" data-task="t_mrtqvomcdx0t6" data-date="2026-07-19">
+          <span class="mark show done" style="--rot:-8deg">✓</span>
+        </td><td class="cell today" data-task="t_mrtqvomcdx0t6" data-date="2026-07-20">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-21">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-22">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-23">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-24">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-25">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-26">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-27">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-28">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-29">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-30">
+          
+        </td><td class="cell future" data-task="t_mrtqvomcdx0t6" data-date="2026-07-31">
+          
+        </td></tr></tbody></table></div>
+          <div class="add-row">
+            <input type="text" id="newTaskInput" placeholder="Neue Aufgabe, z. B. „Kraftsport“" maxlength="60">
+            <button id="addTaskBtn">Hinzufügen</button>
+          </div>
+          <div class="foot-row">
+            <span>8 Aufgaben insgesamt · Daten liegen lokal in diesem Browser</span>
+            <span>
+              <button id="exportBtn">Backup exportieren</button>
+              &nbsp;·&nbsp;
+              <button id="importBtn">Backup importieren</button>
+              &nbsp;·&nbsp;
+              <button id="resetBtn">Alles zurücksetzen</button>
+              <input type="file" id="importFile" accept="application/json" style="display:none;">
+            </span>
+          </div>
+        </main>
+      </div>
+    </div>
+
+<script>
+(function(){
+  const DE_MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  const DE_WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  const STATE_CYCLE = [null, 'done', 'missed', 'not_needed'];
+  const SYMBOL = { done:'✓', missed:'✕', not_needed:'–' };
+
+  const app = document.getElementById('app');
+  const today = new Date();
+  const todayStr = fmtDate(today);
+
+  let tasks = [];
+  let completions = {};
+  let currentYear = today.getFullYear();
+  let currentMonth = today.getMonth();
+
+  function fmtDate(d){
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+
+  function monthKey(y,m){ return `${y}-${String(m+1).padStart(2,'0')}`; }
+  function prevMonthKey(y,m){ let mm=m-1, yy=y; if(mm<0){ mm=11; yy--; } return monthKey(yy,mm); }
+  function parseDateStr(dateStr){ const [y,m,d] = dateStr.split('-').map(Number); return { y, m: m-1, d }; }
+
+  function appearsInMonth(t, y, m){
+    const key = monthKey(y, m);
+    if(key < t.startMonth) return false;
+    if(!t.recurring) return key === t.startMonth;
+    if(t.endMonth && key > t.endMonth) return false;
+    if(t.excludedMonths && t.excludedMonths.includes(key)) return false;
+    return true;
+  }
+
+  function getTasksForMonth(y, m){ return tasks.filter(t => appearsInMonth(t, y, m)); }
+
+  function showModal({ title, message, buttons }){
+    return new Promise((resolve)=>{
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      const btnHtml = buttons.map((b,i)=>
+        `<button data-i="${i}" class="${b.primary?'primary':''}">${b.label}</button>`
+      ).join('');
+      overlay.innerHTML = `
+        <div class="modal-panel">
+          <p class="modal-title">${title}</p>
+          <p class="modal-msg">${message}</p>
+          <div class="modal-actions">
+            ${btnHtml}
+            <button class="cancel" data-cancel="1">Abbrechen</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      requestAnimationFrame(()=> overlay.classList.add('show'));
+      function close(result){
+        overlay.classList.remove('show');
+        setTimeout(()=> overlay.remove(), 150);
+        resolve(result);
+      }
+      overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(null); });
+      overlay.querySelectorAll('.modal-actions button[data-i]').forEach(btn=>{
+        btn.addEventListener('click', ()=> close(buttons[Number(btn.getAttribute('data-i'))].key));
+      });
+      overlay.querySelector('[data-cancel]').addEventListener('click', ()=> close(null));
+    });
+  }
+
+  function uid(){ return 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function getState(dateStr, taskId){
+    const day = completions[dateStr];
+    if(!day) return null;
+    return day[taskId] || null;
+  }
+
+  function setState(dateStr, taskId, state){
+    if(state){
+      if(!completions[dateStr]) completions[dateStr] = {};
+      completions[dateStr][taskId] = state;
+    } else if(completions[dateStr]){
+      delete completions[dateStr][taskId];
+      if(Object.keys(completions[dateStr]).length === 0) delete completions[dateStr];
+    }
+  }
+
+  function normalizeCompletions(){
+    // migrate legacy boolean-true entries to 'done'
+    for(const ds in completions){
+      for(const tid in completions[ds]){
+        if(completions[ds][tid] === true) completions[ds][tid] = 'done';
+      }
+    }
+  }
+
+  function normalizeTasks(){
+    // migrate tasks saved before month-scoping existed: they applied to every month
+    for(const t of tasks){
+      if(!t.startMonth) t.startMonth = '0000-01';
+      if(typeof t.recurring !== 'boolean') t.recurring = true;
+      if(t.endMonth === undefined) t.endMonth = null;
+      if(!Array.isArray(t.excludedMonths)) t.excludedMonths = [];
+    }
+  }
+
+  function uptoDayFor(y, m){
+    if(y < currentYearOf() || (y === currentYearOf() && m < currentMonthOf())) return daysInMonth(y,m);
+    if(y === currentYearOf() && m === currentMonthOf()) return today.getDate();
+    return 0;
+  }
+  function currentYearOf(){ return today.getFullYear(); }
+  function currentMonthOf(){ return today.getMonth(); }
+
+  function dayFullyHandled(dateStr){
+    const { y, m } = parseDateStr(dateStr);
+    const visible = getTasksForMonth(y, m);
+    if(visible.length === 0) return false;
+    return visible.every(t => {
+      const s = getState(dateStr, t.id);
+      return s === 'done' || s === 'not_needed';
+    });
+  }
+
+  function showToast(msg){
+    let t = document.querySelector('.toast');
+    if(!t){ t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._hideTimer);
+    t._hideTimer = setTimeout(()=> t.classList.remove('show'), 2600);
+  }
+
+  const LS_TASKS = 'aufgabenbuch_tasks';
+  const LS_COMPLETIONS = 'aufgabenbuch_completions';
+
+  function loadAll(){
+    try{
+      const t = localStorage.getItem(LS_TASKS);
+      const c = localStorage.getItem(LS_COMPLETIONS);
+      tasks = t ? JSON.parse(t) : [];
+      completions = c ? JSON.parse(c) : {};
+      normalizeTasks();
+      normalizeCompletions();
+      render();
+    }catch(e){
+      console.error(e);
+      app.innerHTML = '<div class="err">Aufgabenbuch konnte nicht geladen werden. Möglicherweise blockiert dein Browser lokalen Speicher für diese Datei (z. B. im privaten/inkognito-Modus). Bitte Seite neu laden oder Browser-Einstellungen prüfen.</div>';
+    }
+  }
+
+  function saveTasks(){
+    try{
+      localStorage.setItem(LS_TASKS, JSON.stringify(tasks));
+    }catch(e){ console.error(e); showToast('Speichern fehlgeschlagen.'); }
+  }
+
+  function saveCompletions(){
+    try{
+      localStorage.setItem(LS_COMPLETIONS, JSON.stringify(completions));
+    }catch(e){ console.error(e); showToast('Speichern fehlgeschlagen.'); }
+  }
+
+  function exportData(){
+    const blob = new Blob([JSON.stringify({ tasks, completions }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aufgabenbuch-backup-${todayStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!Array.isArray(data.tasks) || typeof data.completions !== 'object') throw new Error('invalid');
+        if(!confirm('Aktuelle Daten in diesem Browser mit der importierten Datei überschreiben?')) return;
+        tasks = data.tasks;
+        completions = data.completions;
+        normalizeTasks();
+        normalizeCompletions();
+        saveTasks();
+        saveCompletions();
+        render();
+      }catch(e){
+        console.error(e);
+        showToast('Datei konnte nicht gelesen werden.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function toggleCell(taskId, dateStr){
+    if(dateStr > todayStr) return;
+    const cur = getState(dateStr, taskId);
+    const idx = STATE_CYCLE.indexOf(cur);
+    const next = STATE_CYCLE[(idx + 1) % STATE_CYCLE.length];
+    setState(dateStr, taskId, next);
+    saveCompletions();
+    renderGridOnly();
+    renderStatsOnly();
+  }
+
+  async function handleAddTask(rawName){
+    const name = rawName.trim();
+    if(!name) return false;
+    const choice = await showModal({
+      title: 'Wiederkehrende Aufgabe?',
+      message: `Soll „${escapeHtml(name)}“ auch in allen zukünftigen Monaten gelten, oder nur in ${DE_MONTHS[currentMonth]} ${currentYear}?`,
+      buttons: [
+        { key:'recurring', label:'Ja, auch in Folgemonaten', primary:true },
+        { key:'once', label:`Nein, nur ${DE_MONTHS[currentMonth]}` },
+      ]
+    });
+    if(choice === null) return false;
+    tasks.push({
+      id: uid(),
+      name,
+      startMonth: monthKey(currentYear, currentMonth),
+      recurring: choice === 'recurring',
+      endMonth: null,
+      excludedMonths: []
+    });
+    saveTasks();
+    render();
+    return true;
+  }
+
+  async function handleDeleteTask(id){
+    const t = tasks.find(t=>t.id===id);
+    if(!t) return;
+    if(!t.recurring){
+      if(!confirm(`„${t.name}“ wirklich löschen? Der Verlauf für diese Aufgabe geht dabei verloren.`)) return;
+      tasks = tasks.filter(x=>x.id!==id);
+      saveTasks();
+      render();
+      return;
+    }
+    const choice = await showModal({
+      title: 'Aufgabe entfernen',
+      message: `„${escapeHtml(t.name)}“ entfernen — nur für ${DE_MONTHS[currentMonth]} ${currentYear}, oder auch für alle Folgemonate?`,
+      buttons: [
+        { key:'month', label:`Nur ${DE_MONTHS[currentMonth]}` },
+        { key:'future', label:'Auch alle Folgemonate', primary:true },
+      ]
+    });
+    if(choice === null) return;
+    const key = monthKey(currentYear, currentMonth);
+    if(choice === 'month'){
+      if(!t.excludedMonths.includes(key)) t.excludedMonths.push(key);
+    } else if(choice === 'future'){
+      const pk = prevMonthKey(currentYear, currentMonth);
+      if(pk < t.startMonth){
+        tasks = tasks.filter(x=>x.id!==id);
+      } else {
+        t.endMonth = pk;
+      }
+    }
+    saveTasks();
+    render();
+  }
+
+  function resetAll(){
+    if(!confirm('Wirklich das gesamte Aufgabenbuch löschen? Das kann nicht rückgängig gemacht werden.')) return;
+    try{
+      localStorage.removeItem(LS_TASKS);
+      localStorage.removeItem(LS_COMPLETIONS);
+    }catch(e){ console.error(e); }
+    tasks = []; completions = {};
+    render();
+  }
+
+  // ---- Stats: overall (aggregate) ----
+  function monthStatsOverall(y, m){
+    const lastDay = uptoDayFor(y, m);
+    const visibleTasks = getTasksForMonth(y, m);
+    let totalEligible = 0, totalDone = 0;
+    for(const t of visibleTasks){
+      for(let d=1; d<=lastDay; d++){
+        const ds = fmtDate(new Date(y, m, d));
+        const s = getState(ds, t.id);
+        if(s === 'not_needed') continue;
+        totalEligible++;
+        if(s === 'done') totalDone++;
+      }
+    }
+    const pct = totalEligible > 0 ? Math.round((totalDone/totalEligible)*100) : 0;
+    return { done: totalDone, total: totalEligible, pct };
+  }
+
+  function overallCurrentStreak(){
+    let d = new Date(today);
+    let ds = fmtDate(d);
+    let count = 0;
+    if(dayFullyHandled(ds)) count = 1;
+    d.setDate(d.getDate()-1);
+    ds = fmtDate(d);
+    while(dayFullyHandled(ds)){
+      count++;
+      d.setDate(d.getDate()-1);
+      ds = fmtDate(d);
+    }
+    return count;
+  }
+
+  function overallBestStreakInMonth(y, m){
+    const lastDay = uptoDayFor(y, m);
+    let best = 0, cur = 0;
+    for(let d=1; d<=lastDay; d++){
+      const ds = fmtDate(new Date(y,m,d));
+      if(dayFullyHandled(ds)){ cur++; best = Math.max(best, cur); }
+      else { cur = 0; }
+    }
+    return best;
+  }
+
+  // ---- Stats: per task ----
+  function taskMonthStats(y, m, taskId){
+    const lastDay = uptoDayFor(y, m);
+    let eligible = 0, done = 0;
+    for(let d=1; d<=lastDay; d++){
+      const ds = fmtDate(new Date(y, m, d));
+      const s = getState(ds, taskId);
+      if(s === 'not_needed') continue;
+      eligible++;
+      if(s === 'done') done++;
+    }
+    const pct = eligible > 0 ? Math.round((done/eligible)*100) : null;
+    return { done, eligible, pct };
+  }
+
+  function taskCurrentStreak(taskId){
+    let d = new Date(today);
+    let ds = fmtDate(d);
+    const todayState = getState(ds, taskId);
+    if(todayState === 'missed') return 0;
+    if(todayState !== 'done' && todayState !== 'not_needed'){
+      d.setDate(d.getDate()-1);
+    }
+    let streak = 0;
+    while(true){
+      ds = fmtDate(d);
+      const s = getState(ds, taskId);
+      if(s === 'done'){ streak++; d.setDate(d.getDate()-1); continue; }
+      if(s === 'not_needed'){ d.setDate(d.getDate()-1); continue; }
+      break;
+    }
+    return streak;
+  }
+
+  function taskBestStreakInMonth(y, m, taskId){
+    const lastDay = uptoDayFor(y, m);
+    let best = 0, cur = 0;
+    for(let d=1; d<=lastDay; d++){
+      const ds = fmtDate(new Date(y,m,d));
+      const s = getState(ds, taskId);
+      if(s === 'done'){ cur++; best = Math.max(best, cur); }
+      else if(s === 'not_needed'){ /* skip, keep cur */ }
+      else { cur = 0; }
+    }
+    return best;
+  }
+
+  function render(){
+    app.innerHTML = `
+      <div class="book">
+        <header class="top">
+          <div class="title-block">
+            <h1>Aufgabenbuch</h1>
+            <p>Tägliche Gewohnheiten im Blick behalten</p>
+          </div>
+          <div class="month-nav">
+            <button id="prevM" aria-label="Vorheriger Monat">‹</button>
+            <span class="month-label" id="monthLabel"></span>
+            <button id="nextM" aria-label="Nächster Monat">›</button>
+          </div>
+        </header>
+        <main>
+          <div class="stats-row" id="statsRow"></div>
+          <div class="legend">
+            <span><i class="done">✓</i> erledigt</span>
+            <span><i class="missed">✕</i> verpasst</span>
+            <span><i class="nn">–</i> nicht nötig</span>
+            <span style="color:#B7AE93;">Klicken zum Wechseln, erneut klicken für offen</span>
+          </div>
+          <div class="grid-wrap" id="gridWrap"></div>
+          <div class="add-row">
+            <input type="text" id="newTaskInput" placeholder="Neue Aufgabe, z. B. „Kraftsport“" maxlength="60" />
+            <button id="addTaskBtn">Hinzufügen</button>
+          </div>
+          <div class="foot-row">
+            <span>${tasks.length} Aufgabe${tasks.length===1?'':'n'} insgesamt · Daten liegen lokal in diesem Browser</span>
+            <span>
+              <button id="exportBtn">Backup exportieren</button>
+              &nbsp;·&nbsp;
+              <button id="importBtn">Backup importieren</button>
+              &nbsp;·&nbsp;
+              <button id="resetBtn">Alles zurücksetzen</button>
+              <input type="file" id="importFile" accept="application/json" style="display:none;" />
+            </span>
+          </div>
+        </main>
+      </div>
+    `;
+    document.getElementById('prevM').onclick = ()=>{ changeMonth(-1); };
+    document.getElementById('nextM').onclick = ()=>{ changeMonth(1); };
+    document.getElementById('resetBtn').onclick = resetAll;
+    document.getElementById('exportBtn').onclick = exportData;
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').onclick = ()=> importFile.click();
+    importFile.onchange = (e)=>{
+      if(e.target.files && e.target.files[0]) importData(e.target.files[0]);
+      importFile.value = '';
+    };
+    const input = document.getElementById('newTaskInput');
+    const addBtn = document.getElementById('addTaskBtn');
+    addBtn.onclick = ()=>{ handleAddTask(input.value).then(ok=>{ if(ok) input.value=''; }); };
+    input.onkeydown = (e)=>{ if(e.key==='Enter'){ handleAddTask(input.value).then(ok=>{ if(ok) input.value=''; }); } };
+
+    renderStatsOnly();
+    renderGridOnly();
+  }
+
+  function changeMonth(delta){
+    currentMonth += delta;
+    if(currentMonth < 0){ currentMonth = 11; currentYear--; }
+    if(currentMonth > 11){ currentMonth = 0; currentYear++; }
+    renderStatsOnly();
+    renderGridOnly();
+  }
+
+  function renderStatsOnly(){
+    const label = document.getElementById('monthLabel');
+    if(label) label.textContent = `${DE_MONTHS[currentMonth]} ${currentYear}`;
+
+    const { pct, done, total } = monthStatsOverall(currentYear, currentMonth);
+    const streak = overallCurrentStreak();
+    const best = overallBestStreakInMonth(currentYear, currentMonth);
+
+    const r = 26, c = 2*Math.PI*r;
+    const offset = c - (pct/100)*c;
+
+    const statsRow = document.getElementById('statsRow');
+    if(!statsRow) return;
+    statsRow.innerHTML = `
+      <div class="ring-wrap">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/>
+          <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--accent)" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+            transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .3s;"/>
+          <text x="32" y="37" text-anchor="middle" class="ring-num">${pct}%</text>
+        </svg>
+        <div style="font-size:12.5px; color:var(--ink-soft); line-height:1.4;">
+          Gesamtfortschritt<br/><span style="font-family:'IBM Plex Mono',monospace;">${done}/${total} erledigt</span>
+        </div>
+      </div>
+      <div class="stat-pill">🔥 Gesamt-Serie: <b>${streak} Tag${streak===1?'':'e'}</b></div>
+      <div class="stat-pill">⭐ Beste Serie im Monat: <b>${best} Tag${best===1?'':'e'}</b></div>
+    `;
+  }
+
+  function renderGridOnly(){
+    const wrap = document.getElementById('gridWrap');
+    if(!wrap) return;
+    const visibleTasks = getTasksForMonth(currentYear, currentMonth);
+    if(visibleTasks.length === 0){
+      const msg = tasks.length === 0
+        ? 'Noch keine Aufgaben angelegt.<br/>Füge unten deine erste tägliche Aufgabe hinzu — z. B. Sport oder Medikamente.'
+        : 'Für diesen Monat sind aktuell keine Aufgaben hinterlegt.';
+      wrap.innerHTML = `<div class="empty-state">${msg}</div>`;
+      return;
+    }
+    const dim = daysInMonth(currentYear, currentMonth);
+    let head = `<tr><th class="task-col">Aufgabe</th>`;
+    for(let d=1; d<=dim; d++){
+      const dt = new Date(currentYear, currentMonth, d);
+      const wd = DE_WD[dt.getDay()];
+      const ds = fmtDate(dt);
+      const isToday = ds === todayStr;
+      head += `<th class="daycol${isToday?' today-col':''}">${d}<span class="wd">${wd}</span></th>`;
+    }
+    head += `</tr>`;
+
+    let body = '';
+    for(const t of visibleTasks){
+      const { pct } = taskMonthStats(currentYear, currentMonth, t.id);
+      const streak = taskCurrentStreak(t.id);
+      const pctLabel = pct === null ? '–' : pct + '%';
+      body += `<tr><td class="task-col">
+        <div class="task-name-row"><span>${escapeHtml(t.name)}</span><button class="del-btn" data-del="${t.id}" title="Löschen">✕</button></div>
+        <div class="task-sub"><span>🔥 ${streak} Tag${streak===1?'':'e'}</span><span>· ${pctLabel} Monat</span></div>
+      </td>`;
+      for(let d=1; d<=dim; d++){
+        const ds = fmtDate(new Date(currentYear, currentMonth, d));
+        const state = getState(ds, t.id);
+        const isFuture = ds > todayStr;
+        const isToday = ds === todayStr;
+        const rot = state === 'done' ? '-8deg' : '0deg';
+        body += `<td class="cell${isFuture?' future':''}${isToday?' today':''}" data-task="${t.id}" data-date="${ds}">
+          ${state ? `<span class="mark show ${state}" style="--rot:${rot}">${SYMBOL[state]}</span>` : ''}
+        </td>`;
+      }
+      body += `</tr>`;
+    }
+
+    wrap.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+
+    wrap.querySelectorAll('td.cell:not(.future)').forEach(td=>{
+      td.addEventListener('click', ()=>{
+        toggleCell(td.getAttribute('data-task'), td.getAttribute('data-date'));
+      });
+    });
+    wrap.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        handleDeleteTask(btn.getAttribute('data-del'));
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  loadAll();
+})();
+</script>
+</body></html>
